@@ -1,3 +1,6 @@
+![Python](https://img.shields.io/badge/Python-3.8%2B-blue)
+![License](https://img.shields.io/badge/License-MIT-green)
+
 # IP Access Manager
 
 A Python-based cybersecurity automation tool for managing IP allow lists in restricted networks. The tool validates IP addresses, removes restricted IPs, generates audit logs, creates timestamped backups, and supports verbose and dry-run execution.
