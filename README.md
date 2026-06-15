@@ -128,6 +128,38 @@ Backup created        : Yes
 Log file updated      : log.txt
 ```
 
+## Demonstration
+
+### Verbose Mode with Dry Run
+
+The following screenshot shows the tool running in verbose mode with dry-run enabled. No files are modified, and the tool displays the actions that would have been performed.
+
+![Dry Run Verbose](images/dryrun_verbose.png)
+
+---
+
+### Generated Logs and Updated Allow List
+
+The tool maintains audit logs with timestamps and updates the allow list after processing.
+
+![Logs and Allow List](images/ls_and_log_file.png)
+
+---
+
+### Verbose Execution
+
+Verbose mode provides detailed information about each operation, including invalid IP removal and restricted IP filtering.
+
+![Verbose Execution](images/verbose.png)
+
+---
+
+### Timestamped Backups
+
+Before modifying any files, timestamped backups are automatically created to ensure recoverability.
+
+![Backups](images/backups_ls.png)
+
 ## Audit Logging
 
 All modifications and validation failures are recorded in `log.txt` with timestamps.
