@@ -1,0 +1,126 @@
+Windows PowerShell
+Copyright (C) Microsoft Corporation. All rights reserved.
+
+Install the latest PowerShell for new features and improvements! https://aka.ms/PSWindows
+
+PS C:\Users\DELL> cd D:\OLD_SSD_BACKUP\C_DRIVE\USER\Desktop\DHAKSHI_Old_SSD\Python_scripts
+PS D:\OLD_SSD_BACKUP\C_DRIVE\USER\Desktop\DHAKSHI_Old_SSD\Python_scripts> ls
+
+
+    Directory: D:\OLD_SSD_BACKUP\C_DRIVE\USER\Desktop\DHAKSHI_Old_SSD\Python_scripts
+
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        15-06-2026     13:31                ip_access_manager
+-a----        15-06-2026     11:34           1181 updating_file.py
+
+
+PS D:\OLD_SSD_BACKUP\C_DRIVE\USER\Desktop\DHAKSHI_Old_SSD\Python_scripts> cd .\ip_access_manager\
+PS D:\OLD_SSD_BACKUP\C_DRIVE\USER\Desktop\DHAKSHI_Old_SSD\Python_scripts\ip_access_manager> python ip_access_manager.py sample_allowed_ips.txt sample_remove_ips.txt -v --dry-run
+[DRY RUN] Would remove invalid IP: not.an.ip.address
+[DRY RUN] Would remove invalid IP: 999.999.999.999
+[DRY RUN] Would remove restricted IP: 192.168.1.20
+[DRY RUN] Would remove restricted IP: 10.0.0.2
+[DRY RUN] Would remove restricted IP: 172.16.0.10
+[DRY RUN] Would remove restricted IP: 8.8.8.8
+[DRY RUN] Would remove invalid IP: 256.100.50.1
+[DRY RUN] Would remove invalid IP: abc.def.ghi.jkl
+
+[DRY RUN] No files were modified.
+
+[DRY RUN] Preview of updated allow list:
+192.168.1.10
+192.168.1.30
+10.0.0.1
+172.16.0.5
+1.1.1.1
+203.0.113.5
+192.168.1.50
+192.168.1.60
+
+================= Summary =================
+Dry Run               : Yes
+Initial allowed IPs   : 14
+Initial restricted IPs: 6
+Invalid IPs           : 4
+Removed IPs           : 4
+Remaining IPs         : 8
+Files Modified        : No
+Backup created        : No
+Log file updated      : No
+
+
+PS D:\OLD_SSD_BACKUP\C_DRIVE\USER\Desktop\DHAKSHI_Old_SSD\Python_scripts\ip_access_manager> python ip_access_manager.py sample_allowed_ips.txt sample_remove_ips.txt -v
+[+]Backup directory created.
+[+]Backup files created.
+[-]Removed invalid IP: 999.999.999.999
+[-]Removed invalid IP: not.an.ip.address
+[-]Removed restricted IP: 192.168.1.20
+[-]Removed restricted IP: 10.0.0.2
+[-]Removed restricted IP: 172.16.0.10
+[-]Removed restricted IP: 8.8.8.8
+[-]Removed invalid IP: 256.100.50.1
+[-]Removed invalid IP: abc.def.ghi.jkl
+Updated allowed IP list:
+ 192.168.1.10
+192.168.1.30
+10.0.0.1
+172.16.0.5
+1.1.1.1
+203.0.113.5
+192.168.1.50
+192.168.1.60
+[+]Updated allow list written to file.
+
+================= Summary =================
+Dry Run               : No
+Initial allowed IPs   : 14
+Initial restricted IPs: 6
+Invalid IPs           : 4
+Removed IPs           : 4
+Remaining IPs         : 8
+Files Modified        : Yes
+Backup created        : Yes
+Log file updated      : log.txt
+
+
+PS D:\OLD_SSD_BACKUP\C_DRIVE\USER\Desktop\DHAKSHI_Old_SSD\Python_scripts\ip_access_manager> ls
+
+
+    Directory: D:\OLD_SSD_BACKUP\C_DRIVE\USER\Desktop\DHAKSHI_Old_SSD\Python_scripts\ip_access_manager
+
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        15-06-2026     15:04                backups
+-a----        15-06-2026     13:35           5714 ip_access_manager.py
+-a----        15-06-2026     15:04            523 log.txt
+-a----        15-06-2026     15:04             98 sample_allowed_ips.txt
+-a----        15-06-2026     13:34             80 sample_remove_ips.txt
+
+
+PS D:\OLD_SSD_BACKUP\C_DRIVE\USER\Desktop\DHAKSHI_Old_SSD\Python_scripts\ip_access_manager> cat log.txt
+2026-06-15 15:04:57 Invalid IP address found in restricted list: 999.999.999.999
+2026-06-15 15:04:57 Invalid IP address found in restricted list: not.an.ip.address
+2026-06-15 15:04:57 Removed IP address: 192.168.1.20
+2026-06-15 15:04:57 Removed IP address: 10.0.0.2
+2026-06-15 15:04:57 Removed IP address: 172.16.0.10
+2026-06-15 15:04:57 Removed IP address: 8.8.8.8
+2026-06-15 15:04:57 Invalid IP address found in allow list: 256.100.50.1
+2026-06-15 15:04:57 Invalid IP address found in allow list: abc.def.ghi.jkl
+PS D:\OLD_SSD_BACKUP\C_DRIVE\USER\Desktop\DHAKSHI_Old_SSD\Python_scripts\ip_access_manager> cd backups
+PS D:\OLD_SSD_BACKUP\C_DRIVE\USER\Desktop\DHAKSHI_Old_SSD\Python_scripts\ip_access_manager\backups> ls
+
+
+    Directory: D:\OLD_SSD_BACKUP\C_DRIVE\USER\Desktop\DHAKSHI_Old_SSD\Python_scripts\ip_access_manager\backups
+
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        15-06-2026     15:04            175 backup_allow_list_20260615_150457.txt
+-a----        15-06-2026     15:04             80 backup_restricted_list_20260615_150457.txt
+
+
+PS D:\OLD_SSD_BACKUP\C_DRIVE\USER\Desktop\DHAKSHI_Old_SSD\Python_scripts\ip_access_manager\backups> cd ..
+
