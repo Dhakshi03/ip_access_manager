@@ -47,7 +47,7 @@ No external dependencies are required. The project uses only Python's standard l
 ### Normal Execution
 
 ```bash
-python ip_access_manager.py allow.txt remove.txt
+python ip_access_manager.py sample_allowed_ips.txt sample_remove_ips.txt
 ```
 
 ### Verbose Mode
@@ -55,7 +55,7 @@ python ip_access_manager.py allow.txt remove.txt
 Displays detailed execution information.
 
 ```bash
-python ip_access_manager.py allow.txt remove.txt -v
+python ip_access_manager.py sample_allowed_ips.txt sample_remove_ips.txt -v
 ```
 
 ### Dry Run Mode
@@ -63,13 +63,13 @@ python ip_access_manager.py allow.txt remove.txt -v
 Previews all changes without modifying any files.
 
 ```bash
-python ip_access_manager.py allow.txt remove.txt --dry-run
+python ip_access_manager.py sample_allowed_ips.txt sample_remove_ips.txt --dry-run
 ```
 
 ### Verbose + Dry Run
 
 ```bash
-python ip_access_manager.py allow.txt remove.txt -v --dry-run
+python ip_access_manager.py sample_allowed_ips.txt sample_remove_ips.txt -v --dry-run
 ```
 
 ## Input Files
