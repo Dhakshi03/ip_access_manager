@@ -3,62 +3,82 @@
 
 # IP Access Manager
 
-A Python-based cybersecurity automation tool for managing IP allow lists in restricted networks. The tool validates IP addresses, removes restricted IPs, generates audit logs, creates timestamped backups, and supports verbose and dry-run execution.
+A Python-based cybersecurity automation tool for managing enterprise IP **allowlists** and **blocked IP addresses**. Both lists live in a single structured **JSON** configuration file. The tool validates IPv4 addresses, removes blocked and invalid IPs from the allowlist, generates audit logs, creates timestamped backups, and supports verbose and dry-run execution.
 
 ## Overview
 
-In security-sensitive environments such as healthcare organizations, access to restricted resources must be carefully controlled. This project automates the maintenance of IP allow lists by removing unauthorized or restricted IP addresses while maintaining audit trails and backups.
+In security-sensitive environments such as healthcare or enterprise networks, access to restricted resources must be carefully controlled. This project automates the maintenance of an IP allowlist: it removes any address that appears on the blocked list or that fails IPv4 validation, while keeping a full audit trail and recoverable backups.
 
-The tool is designed with secure scripting practices commonly used in security operations and system administration.
+The tool is organised into small, single-responsibility functions with dedicated exception types, following secure scripting practices common in security operations and system administration.
 
 ## Features
 
-* Validate IPv4 and IPv6 addresses
-* Remove restricted IPs from allow lists
-* Detect and remove invalid IP addresses
+* Manage an allowlist **and** a blocklist together in one JSON file
+* Validate IPv4 addresses (invalid entries are logged and removed)
+* Remove blocked IPs from the allowlist automatically
 * Generate timestamped audit logs
-* Create timestamped backups before modification
-* Support verbose mode for detailed execution logs
-* Support dry-run mode to preview changes safely
-* Generate execution summaries
+* Create timestamped backups before any modification
+* Verbose mode for detailed, per-IP execution output
+* Dry-run mode to preview changes without writing to disk
+* Execution summary after every run
 * Command-line interface using `argparse`
-* Robust exception handling
+* Modular design with dedicated exception handling (`IPManagerError`, `ConfigError`)
 
 ## Project Structure
 
 ```text
-ip-access-manager/
+ip_access_manager/
 │
-├── ip_access_manager.py
-├── allow.txt
-├── remove.txt
+├── ip_access_manager.py     # Main script (modular functions + custom exceptions)
+├── ip_config.json           # Structured config: { "allowed": [...], "blocked": [...] }
 ├── README.md
 ├── LICENSE
 ├── .gitignore
-├── log.txt              # Generated during execution
-└── backups/             # Generated during execution
+├── log.txt                  # Generated during execution (audit log)
+└── backups/                 # Generated during execution (timestamped backups)
 ```
 
 ## Requirements
 
 * Python 3.8 or higher
 
-No external dependencies are required. The project uses only Python's standard library.
+No external dependencies are required. The project uses only Python's standard library (`ipaddress`, `argparse`, `shutil`, `os`, `json`, `datetime`).
+
+## Configuration File
+
+All data lives in one JSON file with two arrays:
+
+```json
+{
+    "allowed": [
+        "192.168.1.10",
+        "10.0.0.1",
+        "172.16.0.5"
+    ],
+    "blocked": [
+        "8.8.8.8",
+        "192.168.1.20"
+    ]
+}
+```
+
+* **allowed** — IP addresses currently permitted to access restricted resources.
+* **blocked** — IP addresses that must never remain on the allowlist.
 
 ## Usage
 
 ### Normal Execution
 
 ```bash
-python ip_access_manager.py sample_allowed_ips.txt sample_remove_ips.txt
+python ip_access_manager.py ip_config.json
 ```
 
 ### Verbose Mode
 
-Displays detailed execution information.
+Displays detailed, per-IP execution information.
 
 ```bash
-python ip_access_manager.py sample_allowed_ips.txt sample_remove_ips.txt -v
+python ip_access_manager.py ip_config.json -v
 ```
 
 ### Dry Run Mode
@@ -66,138 +86,74 @@ python ip_access_manager.py sample_allowed_ips.txt sample_remove_ips.txt -v
 Previews all changes without modifying any files.
 
 ```bash
-python ip_access_manager.py sample_allowed_ips.txt sample_remove_ips.txt --dry-run
+python ip_access_manager.py ip_config.json --dry-run
 ```
 
 ### Verbose + Dry Run
 
 ```bash
-python ip_access_manager.py sample_allowed_ips.txt sample_remove_ips.txt -v --dry-run
+python ip_access_manager.py ip_config.json -v --dry-run
 ```
 
-## Input Files
+## How It Works
 
-### allow.txt
+1. **Load** the JSON config (raises a clear `ConfigError` if the file is missing or malformed).
+2. **Back up** the config to `backups/` with a timestamped filename (skipped on dry-run).
+3. **Validate** every entry on both lists; invalid IPv4 addresses are logged and dropped.
+4. **Clean** the allowlist by removing any IP that appears on the blocked list.
+5. **Save** the updated JSON back to disk (skipped on dry-run).
+6. **Log** every change to `log.txt` and print a summary report.
 
-Contains IP addresses currently permitted to access restricted resources.
-
-Example:
-
-```text
-192.168.1.10
-192.168.1.20
-10.0.0.1
-172.16.0.5
-```
-
-### remove.txt
-
-Contains IP addresses that must be removed from the allow list.
-
-Example:
-
-```text
-192.168.1.20
-10.0.0.1
-```
-
-## Output
-
-During execution, the tool:
-
-1. Validates all IP addresses
-2. Removes invalid IPs
-3. Removes restricted IPs from the allow list
-4. Creates timestamped backups
-5. Updates the allow list
-6. Records actions in an audit log
-7. Generates a summary report
-
-Example summary:
+## Sample Output
 
 ```text
 ================= Summary =================
 Dry Run               : No
 Initial allowed IPs   : 14
-Initial restricted IPs: 6
+Initial blocked IPs   : 6
 Invalid IPs           : 4
-Removed IPs           : 4
-Remaining IPs         : 8
+Removed (blocked) IPs : 4
+Remaining allowed IPs : 8
 Files Modified        : Yes
 Backup created        : Yes
 Log file updated      : log.txt
 ```
 
-## Demonstration
-
-### Verbose Mode with Dry Run
-
-The following screenshot shows the tool running in verbose mode with dry-run enabled. No files are modified, and the tool displays the actions that would have been performed.
-
-![Dry Run Verbose](images/dryrun_verbose.png)
-
----
-
-### Generated Logs and Updated Allow List
-
-The tool maintains audit logs with timestamps and updates the allow list after processing.
-
-![Logs and Allow List](images/ls_and_log_file.png)
-
----
-
-### Verbose Execution
-
-Verbose mode provides detailed information about each operation, including invalid IP removal and restricted IP filtering.
-
-![Verbose Execution](images/verbose.png)
-
----
-
-### Timestamped Backups
-
-Before modifying any files, timestamped backups are automatically created to ensure recoverability.
-
-![Backups](images/backups_ls.png)
+A full end-to-end transcript (dry-run followed by a real run) is available in
+[`Sample_Run_Windows_PowerShell.txt`](Sample_Run_Windows_PowerShell.txt).
 
 ## Audit Logging
 
-All modifications and validation failures are recorded in `log.txt` with timestamps.
-
-Example:
+All modifications and validation failures are recorded in `log.txt` with timestamps:
 
 ```text
-2026-08-07 14:32:10 Removed IP address: 192.168.1.20
-2026-08-07 14:32:15 Invalid IP address found in allow list: abc.def.ghi.jkl
+2026-08-15 12:22:07 Removed blocked IP from allow list: 8.8.8.8
+2026-08-15 12:22:07 Invalid IP in allow list: abc.def.ghi.jkl
 ```
 
 ## Backup System
 
-Before modifying any files, the tool automatically creates timestamped backups:
+Before modifying anything, the tool automatically creates a timestamped backup of the config:
 
 ```text
 backups/
-├── backup_allow_list_20260807_143210.txt
-└── backup_restricted_list_20260807_143210.txt
+└── backup_config_20260815_122207.json
 ```
 
 This ensures recoverability and preserves historical records.
 
-## Security Features
+## Design Notes
 
-* Input validation using the `ipaddress` module
-* Audit logging for traceability
-* Backup creation before modification
-* Safe dry-run execution
-* Exception handling for reliability
+* **Modular functions** — validation, logging, loading/saving, backup, core processing, and the CLI are separated into individual functions.
+* **Custom exceptions** — `IPManagerError` (base) and `ConfigError` give clear, domain-specific error messages instead of a generic crash. Low-level failures (`FileNotFoundError`, `JSONDecodeError`, `PermissionError`) are caught and re-raised as a `ConfigError`.
+* **Safe file handling** — all file access uses context managers; the allowlist is rebuilt into a fresh list rather than mutated mid-iteration.
 
 ## Future Enhancements
 
-* Support CIDR ranges
+* Support CIDR ranges instead of only exact IPs
+* Store metadata per entry (added-by, reason, timestamp)
 * Export logs in CSV format
-* Interactive command-line mode
-* Firewall API integration
-* User authentication and role-based access
+* Firewall / API integration
 
 ## Author
 
